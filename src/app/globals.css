@@ -1,0 +1,142 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --card-bg: #ffffff;
+  --card-border: #e5e7eb;
+  --header-bg: #ffffff;
+  --muted: #6b7280;
+}
+
+/* Dark mode variables */
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --card-bg: #1f2937;
+  --card-border: #374151;
+  --header-bg: #111827;
+  --muted: #9ca3af;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Flashing animation for overdue items - light mode */
+@keyframes flash-overdue {
+  0%, 50% {
+    background-color: #fef2f2;
+    border-color: #fca5a5;
+  }
+  25%, 75% {
+    background-color: #fee2e2;
+    border-color: #f87171;
+  }
+  100% {
+    background-color: #fef2f2;
+    border-color: #fca5a5;
+  }
+}
+
+/* Flashing animation for overdue items - dark mode */
+@keyframes flash-overdue-dark {
+  0%, 50% {
+    background-color: #450a0a;
+    border-color: #b91c1c;
+  }
+  25%, 75% {
+    background-color: #7f1d1d;
+    border-color: #dc2626;
+  }
+  100% {
+    background-color: #450a0a;
+    border-color: #b91c1c;
+  }
+}
+
+.animate-flash-overdue {
+  animation: flash-overdue 2s ease-in-out infinite;
+}
+
+.dark .animate-flash-overdue {
+  animation: flash-overdue-dark 2s ease-in-out infinite;
+}
+
+/* Background image styles with gradient fallbacks */
+.bg-supplies-light-1 {
+  background: 
+    linear-gradient(135deg, rgba(219, 234, 254, 0.3) 0%, rgba(191, 219, 254, 0.2) 50%, rgba(147, 197, 253, 0.1) 100%),
+    repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(59, 130, 246, 0.03) 35px, rgba(59, 130, 246, 0.03) 70px);
+  background-attachment: fixed;
+}
+
+.bg-supplies-light-2 {
+  background: 
+    linear-gradient(225deg, rgba(254, 243, 199, 0.3) 0%, rgba(253, 230, 138, 0.2) 50%, rgba(252, 211, 77, 0.1) 100%),
+    repeating-linear-gradient(-45deg, transparent, transparent 35px, rgba(245, 158, 11, 0.03) 35px, rgba(245, 158, 11, 0.03) 70px);
+  background-attachment: fixed;
+}
+
+.bg-supplies-dark-1 {
+  background: 
+    linear-gradient(135deg, rgba(30, 58, 138, 0.3) 0%, rgba(29, 78, 216, 0.2) 50%, rgba(37, 99, 235, 0.1) 100%),
+    repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(59, 130, 246, 0.05) 35px, rgba(59, 130, 246, 0.05) 70px);
+  background-attachment: fixed;
+}
+
+.bg-supplies-dark-2 {
+  background: 
+    linear-gradient(225deg, rgba(88, 28, 135, 0.3) 0%, rgba(126, 34, 206, 0.2) 50%, rgba(147, 51, 234, 0.1) 100%),
+    repeating-linear-gradient(-45deg, transparent, transparent 35px, rgba(168, 85, 247, 0.05) 35px, rgba(168, 85, 247, 0.05) 70px);
+  background-attachment: fixed;
+}
+
+/* Dark mode specific styles */
+.dark .bg-gray-50 {
+  background-color: #111827;
+}
+
+.dark .bg-white {
+  background-color: #1f2937;
+}
+
+.dark .text-gray-900 {
+  color: #f3f4f6;
+}
+
+.dark .text-gray-800 {
+  color: #e5e7eb;
+}
+
+.dark .text-gray-700 {
+  color: #d1d5db;
+}
+
+.dark .text-gray-600 {
+  color: #9ca3af;
+}
+
+.dark .text-gray-500 {
+  color: #6b7280;
+}
+
+.dark .border-gray-200 {
+  border-color: #374151;
+}
+
+.dark .border-gray-300 {
+  border-color: #4b5563;
+}
+
+.dark .bg-gray-100 {
+  background-color: #374151;
+}
+
+.dark .hover\:bg-gray-100:hover {
+  background-color: #374151;
+}

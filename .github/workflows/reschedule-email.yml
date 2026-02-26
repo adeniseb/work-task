@@ -1,0 +1,46 @@
+name: Reschedule Email (5:00 PM ET)
+
+on:
+  schedule:
+    # 5:00 PM Eastern Time (EST: UTC-5 = 22:00 UTC, EDT: UTC-4 = 21:00 UTC)
+    - cron: '0 22 * * *'
+    - cron: '0 21 * * *'
+  workflow_dispatch: # Allow manual trigger
+
+jobs:
+  send-reschedule-email:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check time window (EST/EDT handling)
+        id: check-time
+        run: |
+          CURRENT_HOUR=$(TZ='America/New_York' date +%H)
+          CURRENT_MINUTE=$(TZ='America/New_York' date +%M)
+          
+          # Only proceed if it's between 5:00 PM and 6:00 PM
+          if [ "$CURRENT_HOUR" -eq "17" ]; then
+            echo "proceed=true" >> $GITHUB_OUTPUT
+            echo "Current time in New York: $CURRENT_HOUR:$CURRENT_MINUTE - proceeding"
+          else
+            echo "proceed=false" >> $GITHUB_OUTPUT
+            echo "Current time in New York: $CURRENT_HOUR:$CURRENT_MINUTE - skipping (not 5 PM)"
+          fi
+
+      - name: Send reschedule email
+        if: steps.check-time.outputs.proceed == 'true'
+        run: |
+          response=$(curl -s -w "\n%{http_code}" -X POST \
+            -H "Authorization: Bearer ${{ secrets.JOB_SECRET }}" \
+            -H "Content-Type: application/json" \
+            "${{ secrets.APP_URL }}/api/email/reschedule")
+          
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | head -n -1)
+          
+          echo "Response: $body"
+          echo "HTTP Code: $http_code"
+          
+          if [ "$http_code" -ne "200" ]; then
+            echo "Failed to send reschedule email"
+            exit 1
+          fi

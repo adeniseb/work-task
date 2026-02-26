@@ -1,0 +1,46 @@
+name: Nag Email (7:00 PM ET)
+
+on:
+  schedule:
+    # 7:00 PM Eastern Time (EST: UTC-5 = 00:00 UTC next day, EDT: UTC-4 = 23:00 UTC)
+    - cron: '0 0 * * *'
+    - cron: '0 23 * * *'
+  workflow_dispatch: # Allow manual trigger
+
+jobs:
+  send-nag-email:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check time window (EST/EDT handling)
+        id: check-time
+        run: |
+          CURRENT_HOUR=$(TZ='America/New_York' date +%H)
+          CURRENT_MINUTE=$(TZ='America/New_York' date +%M)
+          
+          # Only proceed if it's between 7:00 PM and 8:00 PM
+          if [ "$CURRENT_HOUR" -eq "19" ]; then
+            echo "proceed=true" >> $GITHUB_OUTPUT
+            echo "Current time in New York: $CURRENT_HOUR:$CURRENT_MINUTE - proceeding"
+          else
+            echo "proceed=false" >> $GITHUB_OUTPUT
+            echo "Current time in New York: $CURRENT_HOUR:$CURRENT_MINUTE - skipping (not 7 PM)"
+          fi
+
+      - name: Send nag email
+        if: steps.check-time.outputs.proceed == 'true'
+        run: |
+          response=$(curl -s -w "\n%{http_code}" -X POST \
+            -H "Authorization: Bearer ${{ secrets.JOB_SECRET }}" \
+            -H "Content-Type: application/json" \
+            "${{ secrets.APP_URL }}/api/email/nag")
+          
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | head -n -1)
+          
+          echo "Response: $body"
+          echo "HTTP Code: $http_code"
+          
+          if [ "$http_code" -ne "200" ]; then
+            echo "Failed to send nag email"
+            exit 1
+          fi

@@ -1,0 +1,49 @@
+name: Morning Email (6:30 AM ET)
+
+on:
+  schedule:
+    # 6:30 AM Eastern Time (EST: UTC-5 = 11:30 UTC, EDT: UTC-4 = 10:30 UTC)
+    # Using 11:30 UTC for EST (November-March)
+    - cron: '30 11 * * *'
+    # Using 10:30 UTC for EDT (March-November)
+    - cron: '30 10 * * *'
+  workflow_dispatch: # Allow manual trigger
+
+jobs:
+  send-morning-email:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check time window (EST/EDT handling)
+        id: check-time
+        run: |
+          # Get current hour in America/New_York timezone
+          CURRENT_HOUR=$(TZ='America/New_York' date +%H)
+          CURRENT_MINUTE=$(TZ='America/New_York' date +%M)
+          
+          # Only proceed if it's between 6:00 AM and 7:00 AM
+          if [ "$CURRENT_HOUR" -eq "6" ]; then
+            echo "proceed=true" >> $GITHUB_OUTPUT
+            echo "Current time in New York: $CURRENT_HOUR:$CURRENT_MINUTE - proceeding"
+          else
+            echo "proceed=false" >> $GITHUB_OUTPUT
+            echo "Current time in New York: $CURRENT_HOUR:$CURRENT_MINUTE - skipping (not 6 AM)"
+          fi
+
+      - name: Send morning email
+        if: steps.check-time.outputs.proceed == 'true'
+        run: |
+          response=$(curl -s -w "\n%{http_code}" -X POST \
+            -H "Authorization: Bearer ${{ secrets.JOB_SECRET }}" \
+            -H "Content-Type: application/json" \
+            "${{ secrets.APP_URL }}/api/email/morning")
+          
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | head -n -1)
+          
+          echo "Response: $body"
+          echo "HTTP Code: $http_code"
+          
+          if [ "$http_code" -ne "200" ]; then
+            echo "Failed to send morning email"
+            exit 1
+          fi
